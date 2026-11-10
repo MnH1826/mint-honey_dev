@@ -256,7 +256,7 @@ export const Hero = memo(() => {
             {[
               "R368 Compliant",
               "Non-GMO",
-              "FSSC 22000",
+              "GFSI-Recognised System Coming Soon",
               "Halaal Certified",
               "Proudly South African",
             ].map((label) => (

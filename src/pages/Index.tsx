@@ -197,7 +197,7 @@ const Index = () => {
               </p>
               <div className="grid grid-cols-2 gap-4">
                 {[
-                  { icon: Shield, label: "FSSC 22000 Certified" },
+                  { icon: Shield, label: "GFSI-Recognised System Coming Soon" },
                   { icon: Leaf, label: "Non-GMO Products" },
                   { icon: Award, label: "Quality Assured" },
                   { icon: Heart, label: "Community Impact" },
