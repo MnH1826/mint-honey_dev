@@ -1,261 +1,253 @@
+
 import { useState, useMemo, useCallback, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Filter, ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
+
+import ProductCard from "@/components/products/ProductCard";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { products } from "@/lib/products";
+import { products, type Product } from "@/lib/products";
+
+const categoryLabels: Record<Product["category"], string> = {
+  porridge: "Porridge",
+  cereal: "Cereals",
+  flour: "Flour & Meal",
+  protein: "Plant Protein",
+  soya: "Soya Products",
+};
+
+const categoryOrder: Product["category"][] = [
+  "porridge",
+  "cereal",
+  "flour",
+  "soya",
+  "protein",
+];
 
 const categories = [
-  { id: "all",      label: "All Products" },
-  { id: "porridge", label: "Porridge"     },
-  { id: "cereal",   label: "Cereals"      },
-  { id: "flour",    label: "Flour & Meal" },
-  { id: "soya",     label: "Soya Mince"   },
+  { id: "all", label: "All Products" },
+  ...categoryOrder
+    .filter((category) =>
+      products.some((product) => product.category === category)
+    )
+    .map((category) => ({
+      id: category,
+      label: categoryLabels[category],
+    })),
 ];
 
 const Products = () => {
   const navigate = useNavigate();
+
   const [selectedCategory, setSelectedCategory] = useState("all");
-  const [showFilters, setShowFilters] = useState(false);
 
   const filteredProducts = useMemo(() => {
-    return products.filter((product) => {
-      const categoryMatch =
-        selectedCategory === "all" || product.category === selectedCategory;
-      return categoryMatch;
-    });
+    return products.filter(
+      (product) =>
+        selectedCategory === "all" ||
+        product.category === selectedCategory
+    );
   }, [selectedCategory]);
-
-  const hasActiveFilters = selectedCategory !== "all";
-
-  const clearFilters = useCallback(() => {
-    setSelectedCategory("all");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }, []);
 
   const handleCategorySelect = useCallback((categoryId: string) => {
     setSelectedCategory(categoryId);
-    window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  const handleClearFilters = useCallback(() => {
+    setSelectedCategory("all");
+  }, []);
+
+  const handleRequestQuote = useCallback(
+    (productId: string, productName: string) => {
+      navigate("/bulk-orders", {
+        state: {
+          selectedProduct: productId,
+          productName,
+        },
+      });
+    },
+    [navigate]
+  );
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, behavior: "auto" });
   }, []);
 
-  // Handle "Request a Quote" - navigate to bulk orders with product data
-  const handleRequestQuote = (productId: string, productName: string) => {
-    navigate("/bulk-orders", { 
-      state: { 
-        selectedProduct: productId,
-        productName: productName 
-      } 
-    });
-  };
+  const selectedCategoryLabel =
+    categories.find((category) => category.id === selectedCategory)
+      ?.label || "All Products";
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <section className="bg-gradient-hero py-16 md:py-20">
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="mb-4 font-display text-4xl font-bold text-foreground md:text-5xl">
-            Our Products
-          </h1>
-          <p className="mx-auto max-w-2xl text-muted-foreground">
-            Browse our range of fortified, non-GMO food products — designed for
-            feeding programmes, institutions, and food manufacturers.
-          </p>
-        </div>
-      </section>
+    <main className="min-h-screen bg-background">
+      {/* Compact catalogue introduction */}
+      <section className="border-b border-border bg-background">
+        <div className="container mx-auto px-4 pb-7 pt-28 sm:pb-9 sm:pt-32">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <div className="mb-3 flex items-center gap-3">
+                <span className="h-px w-8 bg-honey" />
 
-      <div className="container mx-auto px-4 py-12">
-        <div className="lg:flex lg:gap-8">
-          {/* Mobile Filter Toggle */}
-          <div className="mb-6 lg:hidden">
-            <Button
-              variant="outline"
-              onClick={() => setShowFilters((p) => !p)}
-              className="w-full justify-between"
-            >
-              <span className="flex items-center gap-2">
-                <Filter className="h-4 w-4" />
-                Categories
-              </span>
-              {hasActiveFilters && (
-                <span className="rounded-full bg-mint px-2 py-0.5 text-xs text-white">
-                  Active
+                <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">
+                  Mint & Honey Nourish
                 </span>
-              )}
-            </Button>
-          </div>
-
-          {/* Sidebar Filters */}
-          <aside
-            className={cn(
-              "mb-8 lg:mb-0 lg:block lg:w-64 lg:flex-shrink-0",
-              showFilters ? "block" : "hidden"
-            )}
-          >
-            <div className="sticky top-24 space-y-6 rounded-xl border border-border bg-card p-6">
-              <div>
-                <h3 className="mb-3 font-display font-semibold text-foreground">
-                  Category
-                </h3>
-                <div className="space-y-1">
-                  {categories.map((cat) => (
-                    <button
-                      key={cat.id}
-                      onClick={() => handleCategorySelect(cat.id)}
-                      aria-pressed={selectedCategory === cat.id}
-                      className={cn(
-                        "block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors",
-                        selectedCategory === cat.id
-                          ? "bg-mint-light font-medium text-mint-dark"
-                          : "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      )}
-                    >
-                      {cat.label}
-                    </button>
-                  ))}
-                </div>
               </div>
 
-              {hasActiveFilters && (
-                <Button variant="ghost" className="w-full" onClick={clearFilters}>
-                  Clear Filters
-                </Button>
-              )}
-            </div>
-          </aside>
+              <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                Our Products
+              </h1>
 
-          {/* Products Grid */}
-          <div className="flex-1">
-            <div className="mb-6 flex items-center justify-between">
-              <p className="text-sm text-muted-foreground">
-                Showing {filteredProducts.length} product
-                {filteredProducts.length !== 1 ? "s" : ""}
+              <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">
+                Explore our range of fortified food products, grain-based
+                nutrition and plant protein solutions for households,
+                institutions and supply partners.
               </p>
             </div>
 
-            {filteredProducts.length > 0 ? (
-              <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {filteredProducts.map((product) => (
-                  <ProductCard 
-                    key={product.id} 
-                    product={product} 
-                    onRequestQuote={handleRequestQuote}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="rounded-xl border border-border bg-card py-16 text-center">
-                <p className="text-muted-foreground">
-                  No products match your filters. Try adjusting your selection.
-                </p>
-                <Button variant="mint" className="mt-4" onClick={clearFilters}>
-                  Clear Filters
-                </Button>
-              </div>
-            )}
-
-            <p className="mt-10 text-center text-xs text-muted-foreground">
-              * More products currently in R&amp;D phase — check back soon.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-// ProductCard component with "Request a Quote" button
-const ProductCard = ({ product, onRequestQuote }: { product: any; onRequestQuote: (id: string, name: string) => void }) => {
-  return (
-    <div className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-      {/* Image container - clickable to product detail */}
-      <Link to={`/products/${product.id}`} className="block">
-        <div className="relative flex h-56 items-center justify-center overflow-hidden bg-muted p-4">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="h-full w-auto max-w-full object-contain transition-transform duration-500 group-hover:scale-105 drop-shadow-md"
-            loading="lazy"
-            decoding="async"
-          />
-
-          {/* Gradient overlay on hover */}
-          <div className="absolute inset-0 bg-gradient-to-t from-charcoal/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-
-          {/* Badges — top-left */}
-          {product.badges && product.badges.length > 0 && (
-            <div className="absolute left-3 top-3 flex flex-col gap-1">
-              {product.badges.map((badge: string) => (
-                <span
-                  key={badge}
-                  className={cn(
-                    "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide leading-tight",
-                    badge === "Halaal"
-                      ? "bg-green-100 text-green-800"
-                      : badge === "Non-GMO"
-                      ? "bg-mint-light text-mint-dark"
-                      : badge === "Not for Resale"
-                      ? "bg-amber-100 text-amber-800"
-                      : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {badge}
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      </Link>
-
-      {/* Info */}
-      <div className="flex flex-1 flex-col p-4">
-        <Link to={`/products/${product.id}`} className="block">
-          <span className="mb-1 text-xs font-medium uppercase tracking-wider text-honey">
-            {product.category === "soya"    ? "Soya Mince"   :
-             product.category === "flour"   ? "Flour & Meal"  :
-             product.category === "cereal"  ? "Cereal"        :
-             product.category === "porridge"? "Porridge"      :
-             product.category}
-          </span>
-
-          <h3 className="mb-2 font-display text-lg font-semibold leading-tight text-foreground transition-colors group-hover:text-mint">
-            {product.shortName}
-          </h3>
-
-          <p className="flex-1 text-sm text-muted-foreground line-clamp-2">
-            {product.shortDescription}
-          </p>
-        </Link>
-
-        {/* "Bulk Only" badge and "Request a Quote" button */}
-        <div className="mt-4 space-y-3">
-          <div className="flex items-center justify-between border-t border-border pt-3">
-            <span className="text-xs font-medium text-mint-dark bg-mint-light px-3 py-1 rounded-full">
-              Bulk Orders Only
-            </span>
-            {product.weight && (
-              <span className="text-xs text-muted-foreground">
-                {product.weight}
+            <div className="flex items-center gap-3 border-t border-border pt-4 sm:border-l sm:border-t-0 sm:pl-6 sm:pt-0">
+              <span className="font-display text-3xl font-semibold text-foreground">
+                {products.length.toString().padStart(2, "0")}
               </span>
+
+              <span className="max-w-[90px] text-[9px] font-semibold uppercase leading-4 tracking-[0.16em] text-muted-foreground">
+                Products in our range
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Product catalogue */}
+      <section className="container mx-auto px-4 py-8 sm:py-10">
+        {/* Category filters */}
+        <div className="mb-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Browse by category
+            </span>
+
+            {selectedCategory !== "all" && (
+              <button
+                onClick={handleClearFilters}
+                className="text-xs font-medium text-mint-dark underline underline-offset-4 transition-colors hover:text-foreground"
+              >
+                Clear selection
+              </button>
             )}
           </div>
-          
-          {/* Request a Quote Button */}
-          <Button 
-            variant="mint" 
-            size="sm" 
-            className="w-full text-sm gap-1"
-            onClick={() => onRequestQuote(product.id, product.shortName)}
+
+          <div
+            className="flex gap-2 overflow-x-auto pb-2"
+            role="group"
+            aria-label="Filter products by category"
           >
-            Request a Quote
-            <ArrowRight className="h-3 w-3" />
-          </Button>
+            {categories.map((category) => {
+              const isActive = selectedCategory === category.id;
+
+              return (
+                <button
+                  key={category.id}
+                  onClick={() => handleCategorySelect(category.id)}
+                  aria-pressed={isActive}
+                  className={`shrink-0 border px-4 py-2.5 text-[11px] font-semibold transition-colors duration-200 ${
+                    isActive
+                      ? "border-charcoal bg-charcoal text-white"
+                      : "border-border bg-transparent text-muted-foreground hover:border-foreground hover:text-foreground"
+                  }`}
+                >
+                  {category.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
-    </div>
+
+        {/* Results information */}
+        <div className="mb-5 flex items-center justify-between border-b border-border pb-3">
+          <div>
+            <span className="text-xs font-semibold text-foreground">
+              {selectedCategoryLabel}
+            </span>
+
+            <span className="ml-2 text-xs text-muted-foreground">
+              / {filteredProducts.length}{" "}
+              {filteredProducts.length === 1 ? "product" : "products"}
+            </span>
+          </div>
+
+          <span className="hidden text-[9px] font-medium uppercase tracking-[0.15em] text-muted-foreground sm:block">
+            Mint & Honey Collection
+          </span>
+        </div>
+
+        {/* Product grid */}
+        {filteredProducts.length > 0 ? (
+          <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                onRequestQuote={handleRequestQuote}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="border border-border bg-card px-6 py-16 text-center">
+            <h2 className="font-display text-xl font-semibold text-foreground">
+              No products found
+            </h2>
+
+            <p className="mt-2 text-sm text-muted-foreground">
+              There are currently no products in this category.
+            </p>
+
+            <Button
+              variant="outline"
+              className="mt-5 rounded-none"
+              onClick={handleClearFilters}
+            >
+              View All Products
+            </Button>
+          </div>
+        )}
+      </section>
+
+      {/* Bulk supply CTA */}
+      <section className="bg-muted/50">
+        <div className="container mx-auto px-4 py-10 sm:py-14">
+          <div className="relative overflow-hidden bg-charcoal px-6 py-9 text-white sm:px-10 sm:py-12 lg:px-14">
+            <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full border border-white/10" />
+
+            <div className="pointer-events-none absolute -right-10 -top-14 h-52 w-52 rounded-full border border-white/10" />
+
+            <div className="relative flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.22em] text-honey">
+                  Supply & Partnerships
+                </span>
+
+                <h2 className="mt-4 font-display text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl">
+                  Looking for a reliable food supply partner?
+                </h2>
+
+                <p className="mt-4 max-w-xl text-sm leading-6 text-white/65">
+                  Talk to our team about bulk orders, institutional supply,
+                  feeding programmes and product requirements.
+                </p>
+              </div>
+
+              <Button
+                variant="mint"
+                size="lg"
+                className="h-auto shrink-0 rounded-none px-6 py-4 text-[10px] font-semibold uppercase tracking-[0.14em]"
+                onClick={() => navigate("/bulk-orders")}
+              >
+                Discuss Bulk Orders
+                <ArrowUpRight className="ml-2 h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
   );
 };
 

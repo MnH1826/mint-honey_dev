@@ -1,6 +1,17 @@
+
 import { useNavigate } from "react-router-dom";
-import { Mail, Phone, MapPin, Facebook, Instagram, Linkedin, ArrowRight } from "lucide-react";
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Facebook,
+  Instagram,
+  Linkedin,
+  ArrowRight,
+} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
+
 import logo from "@/assets/logo.png";
 import proudlySALogo from "@/assets/proudly-sa-logo.png";
 import halaalLogo from "@/assets/icsa_logo.webp";
@@ -12,9 +23,35 @@ const quickLinks = [
   { path: "/about", label: "About Us" },
   { path: "/impact", label: "Our Impact" },
   { path: "/careers", label: "Careers" },
-  { path: "/brochure", label: "Brochure" },  // ✅ ADDED
+  { path: "/brochure", label: "Brochure" },
   { path: "/privacy-policy", label: "Privacy Policy" },
   { path: "/terms-conditions", label: "Terms & Conditions" },
+];
+
+const socialLinks = [
+  {
+    href: "https://www.facebook.com/MintAndHoneySA",
+    label: "Follow Mint & Honey on Facebook",
+    icon: Facebook,
+  },
+  {
+    href: "https://www.instagram.com/mintandhoney_sa",
+    label: "Follow Mint & Honey on Instagram",
+    icon: Instagram,
+  },
+  {
+    href: "https://www.linkedin.com/company/mint-honey/posts/?feedView=all",
+    label: "Follow Mint & Honey on LinkedIn",
+    icon: Linkedin,
+  },
+];
+
+const products = [
+  "Vuma Instant Porridge",
+  "Super Cereal (CSB++)",
+  "Fortified Maize Meal",
+  "Soya Flour",
+  "Soya Mince — Chicken, Beef, Oxtail",
 ];
 
 export const Footer = () => {
@@ -26,15 +63,17 @@ export const Footer = () => {
   };
 
   return (
-    <footer className="border-t border-border bg-beige">
+    <footer className="mt-auto border-t border-border bg-beige">
       <div className="container mx-auto px-4 py-12 md:py-16">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
 
           {/* Brand */}
           <div className="space-y-4">
             <button
+              type="button"
               onClick={() => handleNavClick("/")}
-              className="flex items-center hover:opacity-80"
+              aria-label="Go to homepage"
+              className="flex items-center transition-opacity hover:opacity-80"
             >
               <img
                 src={logo}
@@ -42,40 +81,27 @@ export const Footer = () => {
                 className="h-14 w-auto object-contain md:h-16"
               />
             </button>
+
             <p className="text-sm text-muted-foreground">
-              Manufacturer of non-GMO fortified cereals, corn & soya products
-              for food manufacturers, NGOs, and feeding programmes across Africa.
+              Manufacturer of non-GMO fortified cereals, corn & soya
+              products for food manufacturers, NGOs, and feeding
+              programmes across Africa.
             </p>
 
-            {/* Social */}
+            {/* Social links */}
             <div className="flex items-center gap-3">
-              <a
-                href="https://www.facebook.com/MintAndHoneySA"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow Mint & Honey on Facebook"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-background text-muted-foreground transition-colors hover:bg-mint-light hover:text-mint"
-              >
-                <Facebook className="h-4 w-4" />
-              </a>
-              <a
-                href="https://www.instagram.com/mintandhoney_sa"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow Mint & Honey on Instagram"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-background text-muted-foreground transition-colors hover:bg-mint-light hover:text-mint"
-              >
-                <Instagram className="h-4 w-4" />
-              </a>
-              <a
-                href="https://www.linkedin.com/company/mint-honey/posts/?feedView=all"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow Mint & Honey on LinkedIn"
-                className="flex h-9 w-9 items-center justify-center rounded-lg bg-background text-muted-foreground transition-colors hover:bg-mint-light hover:text-mint"
-              >
-                <Linkedin className="h-4 w-4" />
-              </a>
+              {socialLinks.map(({ href, label, icon: Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-9 w-9 items-center justify-center rounded-lg bg-background text-muted-foreground transition-colors hover:bg-mint-light hover:text-mint"
+                >
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
             </div>
 
             {/* Certification logos */}
@@ -85,6 +111,7 @@ export const Footer = () => {
                 alt="Proudly South African Member"
                 className="h-16 w-auto object-contain"
               />
+
               <img
                 src={halaalLogo}
                 alt="Halaal Certified — HT 2076"
@@ -93,13 +120,17 @@ export const Footer = () => {
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Quick links */}
           <div className="space-y-4">
-            <h4 className="font-display text-lg font-semibold">Quick Links</h4>
+            <h4 className="font-display text-lg font-semibold">
+              Quick Links
+            </h4>
+
             <ul className="space-y-2 text-sm">
               {quickLinks.map(({ path, label }) => (
                 <li key={path}>
                   <button
+                    type="button"
                     onClick={() => handleNavClick(path)}
                     className="text-left text-muted-foreground transition-colors hover:text-mint"
                   >
@@ -110,19 +141,21 @@ export const Footer = () => {
             </ul>
           </div>
 
-          {/* Our Products */}
+          {/* Products */}
           <div className="space-y-4">
-            <h4 className="font-display text-lg font-semibold">Our Products</h4>
+            <h4 className="font-display text-lg font-semibold">
+              Our Products
+            </h4>
+
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>Vuma Instant Porridge</li>
-              <li>Super Cereal (CSB++)</li>
-              <li>Fortified Maize Meal</li>
-              <li>Soya Flour</li>
-              <li>Soya Mince — Chicken, Beef, Oxtail</li>
+              {products.map((product) => (
+                <li key={product}>{product}</li>
+              ))}
             </ul>
-            <Button 
-              variant="mint" 
-              size="sm" 
+
+            <Button
+              variant="mint"
+              size="sm"
               className="mt-2"
               onClick={() => handleNavClick("/products")}
             >
@@ -133,7 +166,10 @@ export const Footer = () => {
 
           {/* Contact */}
           <div className="space-y-4">
-            <h4 className="font-display text-lg font-semibold">Contact</h4>
+            <h4 className="font-display text-lg font-semibold">
+              Contact
+            </h4>
+
             <ul className="space-y-3 text-sm">
               <li className="flex items-start gap-2 text-muted-foreground">
                 <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-mint" />
@@ -142,8 +178,9 @@ export const Footer = () => {
                   Western Cape, South Africa, 7349
                 </span>
               </li>
+
               <li className="flex items-center gap-2 text-muted-foreground">
-                <Phone className="h-4 w-4 text-mint" />
+                <Phone className="h-4 w-4 flex-shrink-0 text-mint" />
                 <a
                   href="tel:+27218790592"
                   className="transition-colors hover:text-mint"
@@ -151,8 +188,9 @@ export const Footer = () => {
                   +27 21 879 0592
                 </a>
               </li>
+
               <li className="flex items-center gap-2 text-muted-foreground">
-                <Mail className="h-4 w-4 text-mint" />
+                <Mail className="h-4 w-4 flex-shrink-0 text-mint" />
                 <a
                   href="mailto:info@mintandhoney.co.za"
                   className="transition-colors hover:text-mint"
@@ -167,9 +205,10 @@ export const Footer = () => {
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 text-sm text-muted-foreground md:flex-row">
           <p>
-            Copyright © {new Date().getFullYear()}, Mint And Honey (Pty) Ltd.
-            All rights reserved.
+            Copyright © {new Date().getFullYear()}, Mint And Honey
+            (Pty) Ltd. All rights reserved.
           </p>
+
           <p>
             Website crafted by{" "}
             <a

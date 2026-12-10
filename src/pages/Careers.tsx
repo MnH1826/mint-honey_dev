@@ -14,7 +14,6 @@ import {
   Search,
   MessageSquare,
   CheckCircle2,
-  Mail,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import teamImage from "@/assets/team-banner.jpg";
@@ -62,7 +61,8 @@ const steps = [
   {
     icon: Search,
     title: "Find a role",
-    description: "Browse our available positions and find an opportunity that matches your skills.",
+    description:
+      "Browse our available positions and find an opportunity that matches your skills.",
   },
   {
     icon: FileText,
@@ -291,38 +291,6 @@ const Careers = () => {
               </p>
             </div>
           )}
-
-          {/* General applications */}
-          <div className="mx-auto mt-12 max-w-2xl rounded-2xl border border-border bg-card p-6 text-center shadow-soft md:p-8">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-mint/10">
-              <Mail className="h-6 w-6 text-mint" />
-            </div>
-
-            <h3 className="mb-2 font-display text-xl font-semibold text-foreground">
-              Don't See a Suitable Position?
-            </h3>
-
-            <p className="mb-5 text-sm text-muted-foreground">
-              We are always interested in hearing from talented
-              individuals. Send your CV to our HR department for
-              consideration for future opportunities.
-            </p>
-
-            <Button asChild variant="mint-outline" size="lg">
-              <a
-                href={`mailto:${HR_EMAIL}?subject=${encodeURIComponent(
-                  "General Job Application – Mint & Honey"
-                )}`}
-              >
-                Send Your CV
-                <Mail className="ml-2 h-4 w-4" />
-              </a>
-            </Button>
-
-            <p className="mt-4 text-xs text-muted-foreground">
-              {HR_EMAIL}
-            </p>
-          </div>
         </div>
       </section>
 

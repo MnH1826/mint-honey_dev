@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
-import { Heart, Users, School, Home, TrendingUp, ArrowRight } from "lucide-react";
+import { Heart, Users, School, Home, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import impactImage from "@/assets/impact-children.webp";
-import communityImage from "@/assets/community-kitchen.jpg";
+import communityImage from "@/assets/community-kitchen.webp";
 import { motion } from "framer-motion";
 
 const stats = [
@@ -229,7 +229,6 @@ const Impact = () => {
                 remarkable improvements in the children's energy levels and focus. The 
                 fortified cereals have made a real difference."
               </blockquote>
-              <p className="font-medium text-foreground">— Community Kitchen Coordinator, Atlantis</p>
             </motion.div>
           </div>
         </div>

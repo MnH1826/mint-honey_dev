@@ -1,23 +1,42 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
-import { Award, Users, Heart, Shield, Globe, ArrowRight, Factory, Wheat, FlaskConical, Truck, CheckCircle2, TrendingUp, Briefcase, GraduationCap, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { motion, AnimatePresence } from "framer-motion";
 
-// Image imports
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Factory,
+  FlaskConical,
+  Globe,
+  Heart,
+  Pause,
+  Play,
+  ShieldCheck,
+  Truck,
+  Users,
+  Wheat,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
+
+// Brand and company images
 import proudlySALogo from "@/assets/proudly-sa-logo.png";
 import companyBanner from "@/assets/company-banner.webp";
 import productDisplay from "@/assets/facility_outdoor_3.webp";
-import teamBanner from "@/assets/team-banner.jpg";
 import facility from "@/assets/facility_outside_location.webp";
 import boardroomMeeting from "@/assets/boardroom-meeting.jpg";
 import reception from "@/assets/reception.webp";
-import facility_outdoor from "@/assets/facility_outdoor.webp";
-import facility_outside_location from "@/assets/facility_outside_location.webp";
-import MnH_products from "@/assets/mnh_vuma_and_soya.jpeg";
+import facilityOutdoor from "@/assets/facility_outdoor.webp";
+import MnHProducts from "@/assets/mnh_vuma_and_soya.jpeg";
 import reganPaulusCeo from "@/assets/regan_paulus_ceo.webp";
 import leadershipTeamImage from "@/assets/ceo_co_hr_coo.webp";
-// ── Facility slideshow images ────────────────────────────────
+
+// Facility slideshow images
 import prod1 from "@/assets/prod_1.webp";
 import prod2 from "@/assets/prod_2.webp";
 import prod3 from "@/assets/prod_3.webp";
@@ -35,11 +54,9 @@ import outside7 from "@/assets/outside_7.webp";
 import outside8 from "@/assets/outside_8.webp";
 import djiLatest from "@/assets/DJI_20260506155948_0139_D.webp";
 
-// ── Lab images ────────────────────────────────────────────────
-import labWebp from "@/assets/lab.webp";                    // Quality Standards section
-import laboratoryWebp from "@/assets/laboratory.webp";      // Quality Lab section (1254 × 1254)
-
-// ── Product images for collage ────────────────────────────────
+// Quality and product images
+import labWebp from "@/assets/lab.webp";
+import laboratoryWebp from "@/assets/laboratory.webp";
 import pVuma from "@/assets/mnh_vuma_instant_porrige.webp";
 import pCornSoya from "@/assets/mnh_corn_soya.webp";
 import pMaizeMeal from "@/assets/mnh_maize_meal.webp";
@@ -48,217 +65,569 @@ import pMinceBeef from "@/assets/mnh_soya_mince_beef.webp";
 import pMinceChicken from "@/assets/mnh_soya_mince_chicken.webp";
 import pMinceOxtail from "@/assets/mnh_soya_mince_ox_tail.webp";
 
-// Shared animation variants
-const fadeUp = { hidden: { opacity: 0, y: 24 }, show: { opacity: 1, y: 0, transition: { duration: 0.6 } } };
-const fadeLeft = { hidden: { opacity: 0, x: -30 }, show: { opacity: 1, x: 0, transition: { duration: 0.7 } } };
-const fadeRight = { hidden: { opacity: 0, x: 30 }, show: { opacity: 1, x: 0, transition: { duration: 0.7 } } };
+// Distribution image
+import loadingImage from "@/assets/loading.webp";
 
-// Leadership team data
+const fadeUp = {
+  hidden: { opacity: 0, y: 24 },
+  show: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: "easeOut" as const },
+  },
+};
+
+const fadeLeft = {
+  hidden: { opacity: 0, x: -28 },
+  show: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.7, ease: "easeOut" as const },
+  },
+};
+
+const fadeRight = {
+  hidden: { opacity: 0, x: 28 },
+  show: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.7, ease: "easeOut" as const },
+  },
+};
+
+const sectionViewport = { once: true, amount: 0.15 };
+
 const leadershipTeam = [
-  { 
-    name: "Regan Paulus", 
-    role: "Founder & CEO", 
-    description: "Born in Swartland and raised in Atlantis. Resilient, ambitious, community-focused, and committed to impact beyond profit.", 
-    icon: Briefcase, 
-    quote: "We are not just building a business, we are building a solution to hunger." 
+  {
+    name: "Regan Paulus",
+    role: "Founder & CEO",
+    description:
+      "Born in Swartland and raised in Atlantis. Resilient, ambitious, and community-focused, with a commitment to creating impact beyond profit.",
+    quote:
+      "We are not just building a business, we are building a solution to hunger.",
   },
-  { 
-    name: "Isabella Nedouvhada", 
-    role: "Compliance Officer", 
-    description: "Ensures regulatory compliance and quality standards.", 
-    icon: Shield 
+  {
+    name: "Isabella Nedouvhada",
+    role: "Compliance Officer",
+    description:
+      "Responsible for regulatory compliance and supporting the company's quality and operational standards.",
   },
-  { 
-    name: "Storme Paulus", 
-    role: "Shareholder/Director & HR Officer", 
-    description: "Dedicated to building a people-centric culture and empowering the workforce.", 
-    icon: Users 
+  {
+    name: "Storme Paulus",
+    role: "Shareholder, Director & HR Officer",
+    description:
+      "Focused on building a people-centred culture and supporting the growth and development of the workforce.",
   },
-  { 
-    name: "Fulufhelo Nedouvhada", 
-    role: "Chief Operations Officer", 
-    description: "Fulufhelo is an accomplished executive with extensive experience spanning heavy-duty steel and FMCG manufacturing, finance, and large-scale supply chain logistics. As Chief Operations Officer at Mint and Honey, she drives strategic operational excellence, spearheading facility expansions while optimizing resource utilization, yield, and waste reduction. Throughout her career, Fulufhelo has excelled at turning complex engineering challenges into streamlined, scalable systems and building high-performing teams. Her leadership is backed by advanced qualifications in metallurgy, business management, and engineering management, bringing a powerful blend of technical expertise and strategic vision to the organization.", 
-    icon: Factory 
+  {
+    name: "Fulufhelo Nedouvhada",
+    role: "Chief Operations Officer",
+    description:
+      "An experienced executive across manufacturing, finance, and supply chain logistics. She brings technical and strategic expertise to operational planning, resource utilisation, and team development.",
   },
 ];
 
 const values = [
-  { icon: Heart, title: "Nutrition First", description: "Every product we create is designed with nutritional impact as the primary goal, helping combat malnutrition and hidden hunger." },
-  { icon: Users, title: "Community Focus", description: "We work closely with communities, schools, and organizations to understand and meet their specific nutritional needs." },
-  { icon: Shield, title: "Quality Standards", description: "Our manufacturing processes meet rigorous food safety standards, ensuring every product is safe and nutritious." },
-  { icon: Globe, title: "Sustainable Impact", description: "We're committed to creating lasting positive change through sustainable business practices and community partnerships." },
+  {
+    number: "01",
+    icon: Heart,
+    title: "Nutrition First",
+    description:
+      "We place nutritional value at the centre of product development, with a focus on helping address malnutrition and food insecurity.",
+  },
+  {
+    number: "02",
+    icon: Users,
+    title: "Community Focus",
+    description:
+      "We recognise the importance of communities, institutions, and organisations in building stronger food systems.",
+  },
+  {
+    number: "03",
+    icon: ShieldCheck,
+    title: "Quality Mindset",
+    description:
+      "We value consistency, responsible production, and attention to quality throughout the manufacturing process.",
+  },
+  {
+    number: "04",
+    icon: Globe,
+    title: "Sustainable Impact",
+    description:
+      "We aim to contribute to local economic development and create lasting value through food manufacturing.",
+  },
 ];
 
 const facilityHighlights = [
-  { icon: Factory, title: "Integrated Processing", description: "Grain to nutrition processing facility with milling, extrusion, blending, and packing using advanced extrusion technology with vitamin & mineral fortification processes.", image: prod3 },
-  { icon: Wheat, title: "Grain Silos", description: "Dedicated maize and soya storage silos for consistent supply, sourcing from local farmers and regional agricultural suppliers.", image: outside7 },
-  { icon: FlaskConical, title: "Quality Lab", description: "On-site quality control laboratory ensuring product excellence and HACCP/ISO standards.", image: labWebp },
-  { icon: Truck, title: "Export-Ready", description: "Dedicated loading, dispatch logistics zones, and export infrastructure for expansion into African export markets.", image: outside3 },
+  {
+    number: "01",
+    icon: Factory,
+    title: "Grain Processing",
+    description:
+      "Processing capabilities focused on maize and soya, supporting the production of food ingredients and nutrition products.",
+    image: prod3,
+    imageAlt: "Grain processing machinery inside the manufacturing facility",
+  },
+  {
+    number: "02",
+    icon: Wheat,
+    title: "Raw Material Handling",
+    description:
+      "The receiving, movement, storage, and preparation of raw materials are important stages in the food manufacturing process.",
+    image: prod5,
+    imageAlt: "Industrial material handling and conveying equipment",
+  },
+  {
+    number: "03",
+    icon: FlaskConical,
+    title: "Quality Control",
+    description:
+      "Quality-focused processes and laboratory facilities support product assessment and manufacturing oversight.",
+    image: labWebp,
+    imageAlt: "Mint and Honey quality control laboratory",
+  },
+  {
+    number: "04",
+    icon: Truck,
+    title: "Packing & Distribution",
+    description:
+      "Preparing finished products for loading, dispatch, and delivery to customers, institutions, and bulk buyers.",
+    image: loadingImage,
+    imageAlt: "Finished products being loaded for distribution",
+  },
 ];
 
 const timeline = [
-  { year: "2018", event: "Mint & Honey founded with a mission to combat malnutrition" },
-  { year: "2019", event: "First partnership with school feeding programs" },
-  { year: "2020", event: "Expanded to serve NGOs and community kitchens" },
-  { year: "2021", event: "Launched Super Cereal Plus (CSB+) product line" },
-  { year: "2024", event: "Expanded nationwide distribution network" },
-  { year: "2025", event: "Atlantis agro-processing facility taking shape — turning grey landscapes into green opportunities" },
+  {
+    year: "2018",
+    event:
+      "Mint & Honey was founded with a mission to contribute to the fight against malnutrition.",
+  },
+  {
+    year: "2019",
+    event:
+      "The company began its journey working with school feeding programmes.",
+  },
+  {
+    year: "2020",
+    event:
+      "The business expanded its focus to NGOs and community kitchens.",
+  },
+  {
+    year: "2021",
+    event: "The Super Cereal Plus (CSB+) product line was introduced.",
+  },
+  {
+    year: "2024",
+    event:
+      "The company continued developing its nationwide distribution network.",
+  },
+  {
+    year: "2025",
+    event:
+      "The Atlantis agro-processing facility became a central part of the company's manufacturing ambitions.",
+  },
 ];
 
-const galleryImages = [
-  { src: facility, alt: "Facility exterior" },
-  { src: boardroomMeeting, alt: "Boardroom meeting" },
-  { src: reception, alt: "The Reception Area" },
-  { src: facility_outdoor, alt: "Mint & Honey facility outdoor" },
+const audiences = [
+  {
+    number: "01",
+    title: "Food Manufacturers",
+    description:
+      "Businesses seeking maize, soya, and related food ingredients for their manufacturing operations.",
+  },
+  {
+    number: "02",
+    title: "Humanitarian Organisations",
+    description:
+      "Organisations working to improve food access, nutrition, and support for vulnerable communities.",
+  },
+  {
+    number: "03",
+    title: "Government Programmes",
+    description:
+      "Public-sector initiatives and institutional feeding programmes with food supply requirements.",
+  },
+  {
+    number: "04",
+    title: "Schools & ECD Centres",
+    description:
+      "Educational institutions and early childhood development centres with a focus on learner nutrition.",
+  },
+  {
+    number: "05",
+    title: "Bulk Buyers",
+    description:
+      "Institutional and commercial buyers looking for dependable product supply and bulk-order arrangements.",
+  },
+  {
+    number: "06",
+    title: "Agricultural Suppliers",
+    description:
+      "Agricultural businesses and suppliers interested in contributing to local and regional food value chains.",
+  },
 ];
 
-const clients = [
-  { name: "Mary's Meals", desc: "Global humanitarian organisation providing school meals to children in need.", url: "https://www.marysmeals.org/" },
-  { name: "Gift of the Givers", desc: "Africa's largest disaster response NGO, providing humanitarian relief.", url: "https://giftofthegivers.org/" },
-  { name: "Government Programmes", desc: "African government feeding schemes and health departments across the continent.", url: null },
-  { name: "Food Manufacturers", desc: "Local food manufacturers using our corn & soya products as ingredients.", url: null },
-  { name: "ECD Centres", desc: "Early Childhood Development centres providing nutrition to young children.", url: null },
-  { name: "Schools & Institutions", desc: "Educational institutions running feeding programmes for learners.", url: null },
-];
-
-const qualityItems = [
-  "Non-GMO Certified Products",
-  "HACCP Certified Manufacturing",
-  "ISO 22000 Food Safety Management",
-  "Chemical-Free Natural Production",
-  "On-Site Quality Control Laboratory",
-  "Traceable Supply Chain",
-  "Advanced Extrusion Technology",
-  "Vitamin & Mineral Fortification",
+const qualityCapabilities = [
+  "Raw material assessment",
+  "Product consistency checks",
+  "Nutritional formulation and fortification processes",
+  "Production process monitoring",
+  "Product handling and packaging oversight",
+  "Continuous quality improvement",
 ];
 
 const productFeatures = [
-  "Non-GMO Certified Products",
-  "Fortified with Vitamins & Minerals",
-  "Chemical-Free Natural Production",
-  "High Protein Soya Products",
-  "Cost-Effective for Feeding Programs",
+  "Maize and soya-based product range",
+  "Fortified nutrition product options",
+  "Products developed for different food applications",
+  "Soya-based alternatives and ingredients",
+  "Bulk supply opportunities for institutions and businesses",
 ];
 
-const impactStats = [
-  { value: "500K+", label: "Children Fed", icon: Heart },
-  { value: "217+", label: "Partner Schools", icon: GraduationCap },
-  { value: "30+", label: "Years of Experience", icon: Users },
+const productImages = [
+  {
+    src: pMaizeMeal,
+    alt: "Mint & Honey maize meal",
+    name: "Maize Meal",
+  },
+  {
+    src: pSoyaFlour,
+    alt: "Mint & Honey soya flour",
+    name: "Soya Flour",
+  },
+  {
+    src: pCornSoya,
+    alt: "Mint & Honey corn and soya product",
+    name: "Corn & Soya",
+  },
+  {
+    src: pVuma,
+    alt: "Mint & Honey Vuma instant porridge",
+    name: "Vuma Porridge",
+  },
+  {
+    src: pMinceChicken,
+    alt: "Mint & Honey soya mince chicken flavour",
+    name: "Soya Mince",
+  },
+  {
+    src: pMinceBeef,
+    alt: "Mint & Honey soya mince beef flavour",
+    name: "Soya Mince",
+  },
+  {
+    src: pMinceOxtail,
+    alt: "Mint & Honey soya mince oxtail flavour",
+    name: "Soya Mince",
+  },
 ];
 
-// ── Facility Slideshow data ───────────────────────────────────
 const facilitySlides = [
-  { src: outside1, tag: "The Facility", headline: "Atlantis Agro-Processing Facility", body: "Strategically located in Atlantis Industrial, Western Cape — purpose-built for large-scale grain processing and fortified nutrition manufacturing." },
-  { src: outside2, tag: "Infrastructure", headline: "Built for Community, Designed for Scale", body: "A multi-bay complex housing milling, extrusion, blending, packing lines, and a dedicated quality control laboratory, all under one roof." },
-  { src: outside3, tag: "Infrastructure", headline: "Export-Ready Loading & Dispatch Zones", body: "Dedicated logistics zones and covered dispatch canopies enable efficient domestic and export shipments across Africa." },
-  { src: outside4, tag: "The Facility", headline: "Proudly South African, Built in Atlantis", body: "Rooted in the Atlantis community — creating sustainable employment, supporting local farmers, and strengthening the Western Cape's agro-processing sector." },
-  { src: outside5, tag: "The Facility", headline: "A Growing Industrial Presence", body: "The Mint & Honey campus sits within Atlantis Industrial, Western Cape — strategically positioned for local sourcing and distribution across southern Africa." },
-  { src: outside6, tag: "The Facility", headline: "Street-Level View — Atlantis Industrial", body: "Our facility borders a key industrial route, enabling seamless access for supplier deliveries and outbound distribution of finished nutrition products." },
-  { src: prod3, tag: "Inside the Factory", headline: "Full-Scale Production Floor", body: "Our expansive factory floor houses integrated milling, blending, and extrusion lines — all purpose-designed for high-volume fortified nutrition production." },
-  { src: prod1, tag: "Inside the Factory", headline: "Advanced Grain Processing Machinery", body: "State-of-the-art extrusion and processing equipment converts non-GMO maize and soya into fortified nutrition products for feeding programmes across Africa." },
-  { src: prod2, tag: "Inside the Factory", headline: "Multi-Hopper Extrusion Line", body: "Our parallel extrusion line enables simultaneous processing of multiple grain blends, delivering consistent output and precise vitamin & mineral fortification." },
-  { src: prod4, tag: "Inside the Factory", headline: "Milling & Separation Equipment", body: "Industrial-grade milling and separation machinery ensures every batch of maize and soya is cleaned, graded, and prepared to the highest food safety standards." },
-  { src: prod5, tag: "Inside the Factory", headline: "Conveyor & Blending Systems", body: "Automated conveyor systems connect each processing stage — reducing handling, minimising contamination risk, and maintaining HACCP compliance throughout." },
-  { src: prod6, tag: "Inside the Factory", headline: "Fortification & Packaging Preparation", body: "The fortification stage is where vitamins and minerals are precisely added to every batch, ensuring each product meets international nutritional standards." },
-  { src: prod7, tag: "Inside the Factory", headline: "Operational & Forklift-Ready", body: "With forklift access, wide aisles, and organised storage, our facility is designed for safe, efficient movement of raw materials and finished goods." },
-  { src: outside7, tag: "Expansion", headline: "Silo Foundations — Breaking Ground", body: "Earthworks underway for our dedicated maize and soya storage silos, unlocking consistent raw material supply and significantly greater production capacity." },
-  { src: outside8, tag: "Expansion", headline: "From Grey to Green — Phase by Phase", body: "Active construction next to our existing facility as we expand infrastructure to serve food manufacturers, NGOs, and government programmes at continental scale." },
-  { src: djiLatest, tag: "Expansion", headline: "Growing Footprint, Bigger Impact", body: "Our most recent aerial view shows the expanding Atlantis campus — more space, more capacity, more nutritious meals reaching communities across Africa." },
-  { src: MnH_products, tag: "Our Products", headline: "Nutritious Products. Real Impact.", body: "Vuma Instant Porridge · Bamba Maize Meal · Gogo's Maize Meal · Nyama Choma Soya Mince · Super Cereal Plus — fortified, non-GMO, and ready for Africa." },
+  {
+    src: outside1,
+    tag: "The Facility",
+    headline: "A Manufacturing Vision in Atlantis",
+    body: "Mint & Honey's Atlantis agro-processing facility forms part of the company's ambition to strengthen food manufacturing and nutrition supply in South Africa.",
+  },
+  {
+    src: outside2,
+    tag: "Infrastructure",
+    headline: "Designed Around Production",
+    body: "The facility represents an integrated manufacturing environment, bringing together the infrastructure needed to support grain processing and food production.",
+  },
+  {
+    src: outside3,
+    tag: "Logistics",
+    headline: "Connecting Production to Supply",
+    body: "Efficient movement of raw materials and finished products is an important part of a manufacturing operation serving commercial and institutional markets.",
+  },
+  {
+    src: outside4,
+    tag: "Our Location",
+    headline: "Proudly Rooted in Atlantis",
+    body: "Based in Atlantis Industrial in the Western Cape, Mint & Honey is building its manufacturing story in a community with an important place in South Africa's industrial landscape.",
+  },
+  {
+    src: outside5,
+    tag: "Infrastructure",
+    headline: "Building Manufacturing Capacity",
+    body: "The facility development imagery reflects a longer-term focus on production capability, operational efficiency, and food supply.",
+  },
+  {
+    src: outside6,
+    tag: "Our Location",
+    headline: "Part of the Atlantis Industrial Community",
+    body: "A location that connects the business to industrial infrastructure, suppliers, transport routes, and the wider Western Cape economy.",
+  },
+  {
+    src: prod3,
+    tag: "Production",
+    headline: "The Manufacturing Environment",
+    body: "A closer look at the production environment and equipment associated with grain processing and food manufacturing.",
+  },
+  {
+    src: prod1,
+    tag: "Processing",
+    headline: "Grain Processing Equipment",
+    body: "Processing machinery plays an important role in preparing maize and soya ingredients for a range of food applications.",
+  },
+  {
+    src: prod2,
+    tag: "Processing",
+    headline: "Purposeful Production Systems",
+    body: "Production equipment and processing stages form part of the company's approach to developing consistent food products.",
+  },
+  {
+    src: prod4,
+    tag: "Processing",
+    headline: "Preparation & Milling",
+    body: "Raw material preparation is an important stage in the journey from agricultural inputs to finished food products.",
+  },
+  {
+    src: prod5,
+    tag: "Production",
+    headline: "Movement Through the Process",
+    body: "Conveying and handling systems support the movement of materials through different stages of production.",
+  },
+  {
+    src: prod6,
+    tag: "Product Development",
+    headline: "Nutrition Through Formulation",
+    body: "Product formulation and fortification are important considerations in the development of nutrition-focused food products.",
+  },
+  {
+    src: prod7,
+    tag: "Operations",
+    headline: "An Operational Environment",
+    body: "An organised manufacturing environment supports the handling, movement, and management of materials and finished products.",
+  },
+  {
+    src: outside7,
+    tag: "Development",
+    headline: "Developing the Next Phase",
+    body: "The facility development imagery documents the company's infrastructure ambitions and its longer-term manufacturing plans.",
+  },
+  {
+    src: outside8,
+    tag: "Development",
+    headline: "Growing with Purpose",
+    body: "The company's development journey is focused on building capacity to serve food manufacturers and nutrition-focused supply programmes.",
+  },
+  {
+    src: djiLatest,
+    tag: "A Wider View",
+    headline: "The Atlantis Site from Above",
+    body: "An aerial perspective of the site and its surrounding industrial environment.",
+  },
+  {
+    src: MnHProducts,
+    tag: "Our Products",
+    headline: "From Manufacturing to Nutrition",
+    body: "A selection of Mint & Honey products developed around maize, soya, and nutrition-focused food applications.",
+  },
 ];
 
 const AUTO_INTERVAL = 5500;
 
-// ── FacilitySlideshow component ───────────────────────────────
+function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  light = false,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  light?: boolean;
+}) {
+  return (
+    <div className="mb-12 max-w-3xl">
+      <p
+        className={`mb-4 text-xs font-semibold uppercase tracking-[0.24em] ${
+          light ? "text-mint" : "text-mint-dark"
+        }`}
+      >
+        {eyebrow}
+      </p>
+
+      <h2
+        className={`font-display text-3xl leading-tight md:text-4xl lg:text-5xl ${
+          light ? "text-primary-foreground" : "text-foreground"
+        }`}
+      >
+        {title}
+      </h2>
+
+      {description && (
+        <p
+          className={`mt-5 max-w-2xl text-base leading-relaxed ${
+            light
+              ? "text-primary-foreground/65"
+              : "text-muted-foreground"
+          }`}
+        >
+          {description}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function FacilitySlideshow() {
   const [current, setCurrent] = useState(0);
   const [direction, setDirection] = useState(1);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [paused, setPaused] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+
   const total = facilitySlides.length;
-
-  const go = useCallback((next: number, dir: number) => {
-    setDirection(dir);
-    setCurrent(((next % total) + total) % total);
-  }, [total]);
-
-  const stepNext = useCallback(() => go(current + 1, 1), [current, go]);
-  const stepPrev = useCallback(() => go(current - 1, -1), [current, go]);
-
-  const startTimer = useCallback(() => {
-    if (timerRef.current) clearInterval(timerRef.current);
-    timerRef.current = setInterval(stepNext, AUTO_INTERVAL);
-  }, [stepNext]);
-
-  useEffect(() => {
-    startTimer();
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
-  }, [startTimer]);
-
-  const handlePrev = () => { stepPrev(); startTimer(); };
-  const handleNext = () => { stepNext(); startTimer(); };
-  const handleDot = (i: number) => { go(i, i > current ? 1 : -1); startTimer(); };
-
   const slide = facilitySlides[current];
 
-  const variants = {
-    enter: (d: number) => ({ x: d > 0 ? "100%" : "-100%", opacity: 0 }),
-    center: { x: 0, opacity: 1, transition: { duration: 0.65, ease: [0.32, 0.72, 0, 1] as const } },
-    exit: (d: number) => ({ x: d > 0 ? "-60%" : "60%", opacity: 0, transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1] as const } }),
+  const goTo = (index: number, dir: number) => {
+    setDirection(dir);
+    setCurrent((index + total) % total);
+  };
+
+  const next = () => goTo(current + 1, 1);
+  const previous = () => goTo(current - 1, -1);
+
+  useEffect(() => {
+    if (paused || prefersReducedMotion) return;
+
+    const timer = window.setInterval(() => {
+      setDirection(1);
+      setCurrent((previousIndex) => (previousIndex + 1) % total);
+    }, AUTO_INTERVAL);
+
+    return () => window.clearInterval(timer);
+  }, [paused, prefersReducedMotion, total]);
+
+  const slideVariants = {
+    enter: (dir: number) => ({
+      x: prefersReducedMotion ? 0 : dir > 0 ? "7%" : "-7%",
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+      transition: { duration: prefersReducedMotion ? 0 : 0.7 },
+    },
+    exit: (dir: number) => ({
+      x: prefersReducedMotion ? 0 : dir > 0 ? "-5%" : "5%",
+      opacity: 0,
+      transition: { duration: prefersReducedMotion ? 0 : 0.4 },
+    }),
   };
 
   return (
-    <section className="relative bg-foreground overflow-hidden" style={{ minHeight: "75vh" }} aria-label="Atlantis Facility slideshow">
+    <section
+      className="relative isolate min-h-[620px] overflow-hidden bg-foreground md:min-h-[700px]"
+      aria-label="Mint and Honey manufacturing facility"
+    >
       <AnimatePresence initial={false} custom={direction}>
-        <motion.div key={current} custom={direction} variants={variants} initial="enter" animate="center" exit="exit" className="absolute inset-0">
-          <img src={slide.src} alt={slide.headline} className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/15" />
-          <div className="absolute inset-0 bg-gradient-to-r from-black/30 via-transparent to-transparent" />
+        <motion.div
+          key={current}
+          custom={direction}
+          variants={slideVariants}
+          initial="enter"
+          animate="center"
+          exit="exit"
+          className="absolute inset-0"
+        >
+          <img
+            src={slide.src}
+            alt={slide.headline}
+            className="h-full w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-black/35 via-transparent to-transparent" />
         </motion.div>
       </AnimatePresence>
 
-      <div className="relative z-10 flex flex-col justify-end" style={{ minHeight: "75vh" }}>
-        <div className="container mx-auto px-4 pb-14 pt-28 md:pb-20">
+      <div className="relative z-10 flex min-h-[620px] flex-col justify-end md:min-h-[700px]">
+        <div className="container mx-auto w-full px-5 pb-14 pt-28 md:px-8 md:pb-20">
+          <div className="mb-5 flex items-center gap-3">
+            <span className="h-px w-10 bg-mint" />
+            <span className="text-xs font-semibold uppercase tracking-[0.24em] text-mint">
+              {slide.tag}
+            </span>
+          </div>
+
           <AnimatePresence mode="wait">
-            <motion.div key={`tag-${current}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-              <span className="inline-block mb-4 rounded-full px-4 py-1 text-xs font-semibold uppercase tracking-widest" style={{ background: "rgba(var(--mint-rgb, 72 199 142) / 0.2)", color: "hsl(var(--mint, 148 72% 53%))", border: "1px solid rgba(var(--mint-rgb, 72 199 142) / 0.4)", backdropFilter: "blur(6px)" }}>
-                {slide.tag}
-              </span>
+            <motion.div
+              key={current}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.45 }}
+              className="max-w-3xl"
+            >
+              <h2 className="mb-5 font-display text-4xl leading-tight text-white md:text-5xl lg:text-6xl">
+                {slide.headline}
+              </h2>
+
+              <p className="max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
+                {slide.body}
+              </p>
             </motion.div>
           </AnimatePresence>
 
-          <AnimatePresence mode="wait">
-            <motion.h2 key={`h-${current}`} initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45, delay: 0.06 }} className="font-display text-white mb-4 leading-tight max-w-3xl" style={{ fontSize: "clamp(1.5rem, 4vw, 3rem)" }}>
-              {slide.headline}
-            </motion.h2>
-          </AnimatePresence>
-
-          <AnimatePresence mode="wait">
-            <motion.p key={`b-${current}`} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, delay: 0.12 }} className="mb-8 max-w-2xl text-base leading-relaxed md:text-lg" style={{ color: "rgba(255,255,255,0.72)" }}>
-              {slide.body}
-            </motion.p>
-          </AnimatePresence>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            <button onClick={handlePrev} aria-label="Previous slide" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 text-white/60 transition-all hover:border-white hover:text-white">
+          <div className="mt-10 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={previous}
+              aria-label="Previous facility image"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-mint hover:bg-mint hover:text-foreground"
+            >
               <ChevronLeft className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-[6px]">
-              {facilitySlides.map((_, i) => (
-                <button key={i} onClick={() => handleDot(i)} aria-label={`Slide ${i + 1}`} className="rounded-full transition-all duration-400" style={{ height: "6px", width: i === current ? "28px" : "6px", background: i === current ? "hsl(var(--mint, 148 72% 53%))" : "rgba(255,255,255,0.30)" }} />
-              ))}
-            </div>
-            <button onClick={handleNext} aria-label="Next slide" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/25 text-white/60 transition-all hover:border-white hover:text-white">
+
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next facility image"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-mint hover:bg-mint hover:text-foreground"
+            >
               <ChevronRight className="h-5 w-5" />
             </button>
-            <span className="ml-auto hidden text-xs tabular-nums sm:block" style={{ color: "rgba(255,255,255,0.35)" }}>
-              {String(current + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
+
+            <button
+              type="button"
+              onClick={() => setPaused((value) => !value)}
+              aria-label={paused ? "Resume slideshow" : "Pause slideshow"}
+              className="ml-1 flex h-11 w-11 items-center justify-center rounded-full border border-white/30 text-white transition hover:border-white hover:bg-white/10"
+            >
+              {paused ? (
+                <Play className="h-4 w-4" />
+              ) : (
+                <Pause className="h-4 w-4" />
+              )}
+            </button>
+
+            <span className="ml-auto text-xs tabular-nums tracking-widest text-white/65">
+              {String(current + 1).padStart(2, "0")} /{" "}
+              {String(total).padStart(2, "0")}
             </span>
           </div>
-        </div>
-      </div>
 
-      <div className="absolute bottom-0 left-0 right-0 z-20 h-[3px]" style={{ background: "rgba(255,255,255,0.08)" }}>
-        <motion.div key={current} className="h-full" style={{ background: "hsl(var(--mint, 148 72% 53%))" }} initial={{ width: "0%" }} animate={{ width: "100%" }} transition={{ duration: AUTO_INTERVAL / 1000, ease: "linear" }} />
+          <div className="mt-5 h-px w-full max-w-xl overflow-hidden bg-white/25">
+            <motion.div
+              key={`${current}-${paused}`}
+              className="h-full bg-mint"
+              initial={{ width: "0%" }}
+              animate={{ width: paused ? "0%" : "100%" }}
+              transition={{
+                duration:
+                  paused || prefersReducedMotion
+                    ? 0
+                    : AUTO_INTERVAL / 1000,
+                ease: "linear",
+              }}
+            />
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -266,401 +635,793 @@ function FacilitySlideshow() {
 
 const About = () => {
   return (
-    <div className="min-h-screen bg-background">
-
-      {/* Hero */}
-      <section className="relative bg-foreground py-16 md:py-24">
+    <main className="min-h-screen overflow-hidden bg-background">
+      {/* HERO */}
+      <section className="relative isolate overflow-hidden bg-foreground">
         <div className="absolute inset-0">
-          <img src={companyBanner} alt="" aria-hidden="true" className="h-full w-full object-cover opacity-25" loading="eager" decoding="async" />
-          <div className="absolute inset-0 bg-gradient-to-r from-foreground via-foreground/80 to-foreground/60" />
+          <img
+            src={companyBanner}
+            alt=""
+            aria-hidden="true"
+            className="h-full w-full object-cover opacity-25"
+            loading="eager"
+          />
+
+          <div className="absolute inset-0 bg-gradient-to-r from-foreground via-foreground/90 to-foreground/65" />
         </div>
-        <div className="container relative mx-auto px-4">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-              <span className="wp-badge mb-6 bg-primary-foreground/10 text-primary-foreground/80">About Us</span>
-              <h1 className="mb-6 font-display text-primary-foreground">Non-GMO Grain Processing, <span className="text-gradient-honey">Enriching Lives</span></h1>
-              <p className="mb-6 text-lg text-primary-foreground/70">Mint &amp; Honey is a Proudly South African agro-processing and food manufacturing company specialising in non-GMO fortified cereals, maize products, and soya-based nutrition products for food manufacturers, NGOs, and government feeding programs across Africa.</p>
-              <p className="mb-6 text-primary-foreground/60"><strong className="text-primary-foreground/80">From Grey to Green</strong> — We are not just building a business, we are building a solution to hunger.</p>
-              <div className="flex items-center gap-4">
-                <img src={proudlySALogo} alt="Proudly South African Member" className="h-16 w-auto object-contain" loading="lazy" />
-                <span className="text-sm text-primary-foreground/60">Proudly South African Member</span>
+
+        <div className="container relative mx-auto px-5 pb-20 pt-32 md:px-8 md:pb-28 md:pt-40">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr]">
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={fadeUp}
+              className="max-w-2xl"
+            >
+              <div className="mb-7 flex items-center gap-3">
+                <span className="h-px w-10 bg-mint" />
+                <span className="text-xs font-semibold uppercase tracking-[0.25em] text-mint">
+                  About Mint & Honey
+                </span>
+              </div>
+
+              <h1 className="font-display text-4xl leading-[1.08] text-primary-foreground sm:text-5xl md:text-6xl lg:text-7xl">
+                Manufacturing nutrition.
+                <span className="mt-2 block text-mint">
+                  Enriching lives.
+                </span>
+              </h1>
+
+              <p className="mt-8 max-w-xl text-base leading-relaxed text-primary-foreground/70 md:text-lg">
+                Mint &amp; Honey is a Proudly South African agro-processing
+                and food manufacturing company specialising in maize, soya,
+                and fortified nutrition products for commercial and
+                institutional markets.
+              </p>
+
+              <p className="mt-5 max-w-xl text-sm leading-relaxed text-primary-foreground/55 md:text-base">
+                Our work brings food manufacturing and the broader ambition
+                of improving nutrition and food security together.
+              </p>
+
+              <div className="mt-9 flex flex-wrap items-center gap-6">
+                <Button variant="mint" size="lg" asChild>
+                  <Link to="/contact">
+                    Talk to Our Team
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+
+                <img
+                  src={proudlySALogo}
+                  alt="Proudly South African"
+                  className="h-12 w-auto object-contain"
+                  loading="lazy"
+                />
               </div>
             </motion.div>
-            <motion.div initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.8, delay: 0.25, ease: [0.25, 0.46, 0.45, 0.94] }} className="flex items-center justify-center">
-              <motion.img src={MnH_products} alt="Mint & Honey product range" loading="eager" decoding="async" className="h-auto max-h-[480px] w-auto max-w-full object-contain drop-shadow-2xl" animate={{ y: [0, -10, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", repeatType: "loop" }} />
+
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={fadeRight}
+              transition={{ delay: 0.15 }}
+              className="relative mx-auto w-full max-w-lg"
+            >
+              <div className="absolute -right-5 -top-5 h-28 w-28 border-r border-t border-mint/60" />
+              <div className="absolute -bottom-5 -left-5 h-28 w-28 border-b border-l border-mint/60" />
+
+              <div className="relative overflow-hidden bg-white/5 p-5 md:p-8">
+                <img
+                  src={MnHProducts}
+                  alt="Mint & Honey maize and soya product range"
+                  className="mx-auto max-h-[430px] w-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
+
+              <p className="mt-5 text-right text-xs uppercase tracking-[0.2em] text-primary-foreground/45">
+                Food manufacturing · South Africa
+              </p>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* CEO Section */}
-      <section className="bg-background py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <motion.div variants={fadeRight} initial="hidden" whileInView="show" viewport={{ once: true }} className="wp-image max-w-sm mx-auto lg:mx-0">
-              <img src={reganPaulusCeo} alt="Regan Paulus - Founder & CEO of Mint & Honey" className="rounded-2xl shadow-elevated w-full h-auto object-cover" loading="lazy" />
+      {/* COMPANY INTRODUCTION */}
+      <section className="bg-background py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="grid gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-20">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint-dark">
+                Who We Are
+              </p>
+
+              <h2 className="mt-5 font-display text-3xl leading-tight text-foreground md:text-4xl">
+                A food manufacturing company with a bigger purpose.
+              </h2>
             </motion.div>
-            <motion.div variants={fadeLeft} initial="hidden" whileInView="show" viewport={{ once: true }}>
-              <span className="wp-badge mb-6 bg-mint-light text-mint-dark">CEO Message</span>
-              <h2 className="mb-6 font-display text-foreground">Saving Lives, Enriching Futures</h2>
-              <blockquote className="mb-6 border-l-4 border-mint pl-6 italic text-muted-foreground">"Our key objective is to contribute to the saving of children's lives and the prevention of stunting and wasting so that children globally will have the best chance of growing up to lead productive lives and achieve their God-given purpose."</blockquote>
-              <p className="text-muted-foreground">— <strong>Regan Paulus</strong>, Founder & CEO, Mint & Honey</p>
-              <div className="mt-6 grid grid-cols-2 gap-4">
-                {impactStats.map((stat, i) => (
-                  <div key={i} className="rounded-lg bg-mint-light p-4 text-center">
-                    <stat.icon className="mx-auto mb-2 h-6 w-6 text-mint" />
-                    <div className="font-display text-2xl font-bold text-foreground">{stat.value}</div>
-                    <div className="text-xs text-muted-foreground">{stat.label}</div>
-                  </div>
-                ))}
+
+            <motion.div
+              variants={fadeRight}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+              className="max-w-3xl"
+            >
+              <p className="text-lg leading-relaxed text-foreground md:text-xl">
+                We believe food manufacturing can do more than produce
+                products. It can contribute to stronger food systems, wider
+                access to nutrition, and opportunities for local industry.
+              </p>
+
+              <p className="mt-6 leading-relaxed text-muted-foreground">
+                Mint &amp; Honey focuses on the processing of maize and soya
+                and the development of nutrition-focused products. Our work
+                connects manufacturing capability with the needs of food
+                manufacturers, institutions, and organisations working in
+                food security.
+              </p>
+
+              <div className="mt-9 border-l-2 border-mint pl-6">
+                <p className="font-display text-xl italic leading-relaxed text-foreground md:text-2xl">
+                  "We are not just building a business, we are building a
+                  solution to hunger."
+                </p>
+                <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                  Our guiding ambition
+                </p>
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Leadership Team */}
-      <section className="bg-muted py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-10 text-center">
-            <span className="wp-badge mb-3 bg-honey-light text-honey-dark">Leadership</span>
-            <h2 className="mb-2 font-display text-3xl text-foreground">Meet Our Leadership Team</h2>
-            <p className="mx-auto max-w-2xl text-sm text-muted-foreground">A team of resilient, ambitious, and community-focused leaders committed to impact beyond profit.</p>
+      {/* LEADERSHIP */}
+      <section className="bg-muted py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <SectionHeading
+            eyebrow="The People Behind the Work"
+            title="Leadership grounded in purpose."
+            description="Meet the people guiding Mint & Honey's business, operations, and commitment to food manufacturing."
+          />
+
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={sectionViewport}
+            className="mb-14 overflow-hidden"
+          >
+            <img
+              src={leadershipTeamImage}
+              alt="Mint & Honey leadership team"
+              className="max-h-[460px] w-full object-cover object-center"
+              loading="lazy"
+              decoding="async"
+            />
           </motion.div>
 
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-8 overflow-hidden rounded-2xl shadow-elevated max-w-3xl mx-auto">
-            <img src={leadershipTeamImage} alt="Mint & Honey Leadership Team" className="w-full h-auto max-h-[280px] object-cover object-top" loading="lazy" />
-          </motion.div>
-
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
-            {leadershipTeam.map((member, i) => (
-              <motion.div
+          <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {leadershipTeam.map((member, index) => (
+              <motion.article
                 key={member.name}
                 variants={fadeUp}
                 initial="hidden"
                 whileInView="show"
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="group relative overflow-hidden rounded-xl bg-gradient-to-br from-card to-muted/30 p-4 shadow-soft transition-all duration-500 hover:shadow-elevated hover:-translate-y-1"
+                viewport={sectionViewport}
+                transition={{ delay: index * 0.08 }}
+                className="border-t border-border pt-5"
               >
-                <div className="absolute top-0 left-0 h-0.5 w-0 bg-gradient-to-r from-mint to-honey transition-all duration-500 group-hover:w-full" />
-                
-                <div className="relative mb-3">
-                  <div className="absolute inset-0 rounded-lg bg-mint/10 blur-md transition-all duration-500 group-hover:bg-mint/20" />
-                  <div className="relative flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-mint/20 to-mint/5 text-mint transition-all duration-500 group-hover:scale-110">
-                    <member.icon className="h-5 w-5" />
-                  </div>
-                </div>
+                <p className="mb-5 text-xs font-semibold tracking-widest text-mint-dark">
+                  0{index + 1}
+                </p>
 
-                <h3 className="mb-0.5 font-display text-base font-semibold text-foreground truncate">{member.name}</h3>
-                <p className="mb-2 text-xs font-semibold text-mint">{member.role}</p>
-                
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <h3 className="font-display text-xl text-foreground">
+                  {member.name}
+                </h3>
+
+                <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-mint-dark">
+                  {member.role}
+                </p>
+
+                <p className="mt-5 text-sm leading-relaxed text-muted-foreground">
                   {member.description}
                 </p>
-                
+
                 {member.quote && (
-                  <div className="mt-2 border-l-2 border-mint pl-2">
-                    <p className="text-[11px] italic text-muted-foreground/80">"{member.quote}"</p>
-                  </div>
+                  <p className="mt-5 border-l-2 border-mint pl-4 text-sm italic leading-relaxed text-foreground/75">
+                    "{member.quote}"
+                  </p>
                 )}
-                
-                <div className="absolute -bottom-8 right-2 opacity-0 transition-all duration-500 group-hover:bottom-2 group-hover:opacity-100">
-                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-mint/20 text-mint">
-                    <ArrowRight className="h-3 w-3" />
-                  </div>
-                </div>
-              </motion.div>
+              </motion.article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Photo Gallery Strip */}
-      <section className="bg-background py-4">
-        <div className="grid grid-cols-2 gap-1 md:grid-cols-4">
-          {galleryImages.map((img, i) => (
-            <motion.div key={img.alt} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="aspect-video overflow-hidden">
-              <img src={img.src} alt={img.alt} className="h-full w-full object-cover transition-transform duration-500 hover:scale-110" loading="lazy" decoding="async" />
+      {/* LEADERSHIP MESSAGE */}
+      <section className="bg-background py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="grid items-center gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+            <motion.div
+              variants={fadeLeft}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+              className="relative mx-auto w-full max-w-md"
+            >
+              <div className="absolute -bottom-4 -right-4 h-2/3 w-2/3 border-b border-r border-mint" />
+
+              <img
+                src={reganPaulusCeo}
+                alt="Regan Paulus, Founder and CEO of Mint & Honey"
+                className="relative z-10 aspect-[4/5] w-full object-cover"
+                loading="lazy"
+              />
             </motion.div>
-          ))}
-        </div>
-      </section>
 
-      {/* Atlantis Facility Slideshow */}
-      <FacilitySlideshow />
+            <motion.div
+              variants={fadeRight}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint-dark">
+                A Message from Our Founder
+              </p>
 
-      {/* Facility Highlights */}
-      <section className="bg-foreground py-10 md:py-14">
-        <div className="container mx-auto px-4">
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {facilityHighlights.map((item, i) => (
-              <motion.div key={item.title} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="rounded-2xl bg-primary-foreground/10 p-6 backdrop-blur-sm transition-all hover:bg-primary-foreground/15">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-mint/20">
-                  <item.icon className="h-6 w-6 text-mint" />
-                </div>
-                <h3 className="mb-2 font-display text-base font-semibold text-primary-foreground">{item.title}</h3>
-                <p className="text-xs text-primary-foreground/70">{item.description}</p>
-                {item.image && (
-                  <div className="mt-3 rounded-lg overflow-hidden">
-                    <img src={item.image} alt={item.title} className="w-full h-24 object-cover rounded-lg" loading="lazy" />
-                  </div>
-                )}
-              </motion.div>
-            ))}
-          </div>
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mt-10 rounded-xl bg-primary-foreground/10 p-5 text-center backdrop-blur-sm">
-            <p className="text-sm text-primary-foreground/90"><strong>Designed for Impact:</strong> Producing fortified nutrition products for food manufacturers, feeding programs, ECD initiatives, humanitarian support, and export markets across Africa.<br /><span className="mt-2 block text-xs">🌾 Sourcing maize and soya from local farmers and regional agricultural suppliers</span></p>
-          </motion.div>
-        </div>
-      </section>
+              <h2 className="mt-5 font-display text-3xl leading-tight text-foreground md:text-5xl">
+                Nutrition should create opportunity.
+              </h2>
 
-      {/* Quality Lab Section ) */}
-        <section className="bg-background py-12 md:py-20">
-          <div className="container mx-auto px-4">
-            <div className="grid items-center gap-12 lg:grid-cols-2">
-              <motion.div variants={fadeLeft} initial="hidden" whileInView="show" viewport={{ once: true }}>
-                <span className="wp-badge mb-4 bg-mint-light text-mint-dark">Quality Assurance</span>
-                <h2 className="mb-4 font-display text-2xl text-foreground">State-of-the-Art Quality Control Laboratory</h2>
-                <p className="mb-6 text-base text-muted-foreground">
-                  Our on-site quality control laboratory is equipped with advanced testing equipment to ensure every batch meets the highest food safety and nutritional standards. From raw material testing to final product analysis, we maintain rigorous quality assurance protocols.
+              <blockquote className="mt-8 border-l-2 border-mint pl-6 text-lg leading-relaxed text-muted-foreground md:text-xl">
+                "Our key objective is to contribute to the saving of
+                children's lives and the prevention of stunting and wasting
+                so that children globally will have the best chance of
+                growing up to lead productive lives and achieve their
+                God-given purpose."
+              </blockquote>
+
+              <div className="mt-7">
+                <p className="font-display text-lg font-semibold text-foreground">
+                  Regan Paulus
                 </p>
-                <ul className="space-y-3">
-                  {[
-                    "Raw material quality testing",
-                    "Nutritional analysis and fortification verification",
-                    "Microbiological safety testing",
-                    "Shelf-life stability studies",
-                    "HACCP and ISO compliance monitoring",
-                    "Continuous improvement through data-driven insights"
-                  ].map((item) => (
-                    <li key={item} className="flex items-center gap-3">
-                      <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-mint" />
-                      <span className="text-sm text-foreground">{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </motion.div>
-              <motion.div 
-                variants={fadeRight} 
-                initial="hidden" 
-                whileInView="show" 
-                viewport={{ once: true }} 
-                className="rounded-2xl overflow-hidden shadow-elevated flex items-center justify-center"
-                style={{ 
-                  aspectRatio: "4/3",
-                  background: "#f8fafc"
-                }}
+                <p className="mt-1 text-xs font-semibold uppercase tracking-widest text-mint-dark">
+                  Founder &amp; CEO
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* FACILITY STORY */}
+      <section className="bg-foreground py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Manufacturing"
+            title="Building the capacity to produce."
+            description="Our Atlantis facility is central to the Mint & Honey manufacturing story. It represents our focus on processing, product development, and building a platform for future growth."
+            light
+          />
+
+          <div className="grid gap-4 md:grid-cols-4">
+            {[
+              {
+                src: facility,
+                alt: "Mint & Honey facility exterior",
+                span: "md:col-span-2",
+              },
+              {
+                src: boardroomMeeting,
+                alt: "Mint & Honey boardroom",
+                span: "",
+              },
+              {
+                src: reception,
+                alt: "Mint & Honey reception area",
+                span: "",
+              },
+              {
+                src: facilityOutdoor,
+                alt: "Mint & Honey facility outdoor area",
+                span: "md:col-span-2",
+              },
+            ].map((image, index) => (
+              <motion.div
+                key={image.alt}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={sectionViewport}
+                transition={{ delay: index * 0.07 }}
+                className={`group relative aspect-[4/3] overflow-hidden bg-white/5 ${image.span}`}
               >
-                <img 
-                  src={laboratoryWebp} 
-                  alt="Mint & Honey quality control laboratory" 
-                  loading="lazy" 
-                  decoding="async" 
-                  className="w-full h-full object-contain" 
+                <img
+                  src={image.src}
+                  alt={image.alt}
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  loading="lazy"
                 />
               </motion.div>
-            </div>
-          </div>
-        </section>
-
-      {/* Mission & Vision */}
-      <section className="bg-background py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="mx-auto max-w-4xl">
-            <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-12 text-center">
-              <span className="wp-badge mb-6 bg-mint-light text-mint-dark">Our Purpose</span>
-              <h2 className="mb-6 font-display text-foreground section-divider">Our Mission</h2>
-              <p className="mx-auto mt-6 max-w-3xl text-lg text-muted-foreground">To fight malnutrition, improve food security, support vulnerable communities, strengthen local economies, and uplift communities through nutrition — becoming a leading global producer of fortified nutrition.</p>
-            </motion.div>
-            <div className="grid gap-8 md:grid-cols-2">
-              <motion.div variants={fadeLeft} initial="hidden" whileInView="show" viewport={{ once: true }} className="rounded-2xl border border-border bg-card p-6">
-                <h3 className="mb-3 font-display text-mint">Our Vision</h3>
-                <p className="leading-relaxed text-sm text-muted-foreground">To become a leading global producer of fortified nutrition while supporting communities, strengthening local economies, and expanding across Africa.</p>
-              </motion.div>
-              <motion.div variants={fadeRight} initial="hidden" whileInView="show" viewport={{ once: true }} className="rounded-2xl border border-border bg-card p-6">
-                <h3 className="mb-3 font-display text-honey">Our Promise</h3>
-                <p className="leading-relaxed text-sm text-muted-foreground">We deliver quality, non-GMO fortified products that make a real difference — from our Atlantis facility to communities across Africa. Sustainable quality for the wellbeing of future generations.</p>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Values */}
-      <section className="bg-muted py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-12 text-center">
-            <span className="wp-badge mb-4 bg-honey-light text-honey-dark">Our Values</span>
-            <h2 className="mb-4 font-display text-foreground section-divider">What Drives Us</h2>
-            <p className="mx-auto mt-6 max-w-2xl text-muted-foreground">These core values guide everything we do, from product development to community partnerships.</p>
-          </motion.div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-            {values.map((value, i) => (
-              <motion.div key={value.title} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ delay: i * 0.1 }} className="rounded-2xl bg-card p-6 shadow-soft transition-all hover:shadow-card">
-                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-mint-light">
-                  <value.icon className="h-6 w-6 text-mint" />
-                </div>
-                <h3 className="mb-2 font-display text-base font-semibold text-foreground">{value.title}</h3>
-                <p className="text-xs leading-relaxed text-muted-foreground">{value.description}</p>
-              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Product Showcase */}
-      <section className="relative bg-background py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="grid grid-cols-4 gap-2">
-              <div className="col-span-1 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pMaizeMeal} alt="Maize Meal" className="h-28 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-              <div className="col-span-2 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pSoyaFlour} alt="Soya Flour" className="h-32 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-              <div className="col-span-1 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pCornSoya} alt="Corn Soya CSB++" className="h-28 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-              <div className="col-span-2 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pVuma} alt="Vuma Instant Porridge" className="h-36 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-              <div className="col-span-1 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pMinceChicken} alt="Soya Mince Chicken" className="h-28 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-              <div className="col-span-1 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pMinceBeef} alt="Soya Mince Beef" className="h-28 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-              <div className="col-span-4 group flex items-end justify-center overflow-hidden rounded-xl bg-muted p-2">
-                <img src={pMinceOxtail} alt="Soya Mince Oxtail" className="h-24 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-125" loading="lazy" />
-              </div>
-            </motion.div>
+      {/* FACILITY SLIDESHOW */}
+      <FacilitySlideshow />
 
-            <motion.div variants={fadeRight} initial="hidden" whileInView="show" viewport={{ once: true }}>
-              <span className="wp-badge mb-4 bg-honey-light text-honey-dark">Our Products</span>
-              <h2 className="mb-4 font-display text-2xl text-foreground">Quality Products, Real Impact</h2>
-              <p className="mb-6 text-base text-muted-foreground">Our product range includes Vuma Instant Porridge, Fortified Maize Meal, Enzyme Active Soya Flour, Super Cereal Plus (CSB++), and three flavours of Soya Mince — all non-GMO, Halaal certified, and fortified with essential vitamins and minerals.</p>
-              <div className="space-y-2">
-                {productFeatures.map((item) => (
-                  <div key={item} className="flex items-center gap-3">
-                    <CheckCircle2 className="h-4 w-4 flex-shrink-0 text-mint" />
-                    <span className="text-sm text-foreground">{item}</span>
+      {/* MANUFACTURING CAPABILITIES - ZIGZAG LAYOUT */}
+      <section className="bg-background py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Our Capabilities"
+            title="The elements behind food production."
+            description="Our manufacturing focus brings together raw material handling, processing, quality oversight, and the movement of finished products."
+          />
+
+          <div className="border-t border-border">
+            {facilityHighlights.map((item, index) => {
+              const imageFirst = index % 2 === 1;
+
+              return (
+                <motion.article
+                  key={item.title}
+                  variants={fadeUp}
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={sectionViewport}
+                  className="grid items-center gap-8 border-b border-border py-10 md:grid-cols-2 md:gap-14 md:py-12 lg:gap-20"
+                >
+                  {/* IMAGE */}
+                  <div
+                    className={`overflow-hidden bg-muted ${
+                      imageFirst ? "md:order-1" : "md:order-2"
+                    }`}
+                  >
+                    <img
+                      src={item.image}
+                      alt={item.imageAlt}
+                      loading="lazy"
+                      className="aspect-[5/4] w-full object-cover transition-transform duration-700 hover:scale-[1.04]"
+                    />
+                  </div>
+
+                  {/* CONTENT */}
+                  <div
+                    className={`${
+                      imageFirst ? "md:order-2" : "md:order-1"
+                    }`}
+                  >
+                    <div className="mb-7 flex items-center gap-4">
+                      <span className="text-sm font-semibold tracking-widest text-mint-dark">
+                        {item.number}
+                      </span>
+
+                      <span className="h-px w-8 bg-mint-dark/40" />
+
+                      <item.icon className="h-5 w-5 text-mint-dark" />
+                    </div>
+
+                    <h3 className="font-display text-2xl text-foreground md:text-3xl lg:text-4xl">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-5 max-w-lg text-base leading-8 text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* QUALITY */}
+      <section className="bg-muted py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="grid items-center gap-14 lg:grid-cols-2">
+            <motion.div
+              variants={fadeLeft}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint-dark">
+                Quality &amp; Assurance
+              </p>
+
+              <h2 className="mt-5 font-display text-3xl leading-tight text-foreground md:text-5xl">
+                Quality is built into the process.
+              </h2>
+
+              <p className="mt-6 leading-relaxed text-muted-foreground">
+                Food manufacturing requires attention at every stage. From
+                the handling of raw materials to product preparation and
+                packaging, quality considerations are an important part of
+                our approach.
+              </p>
+
+              <div className="mt-9 space-y-4">
+                {qualityCapabilities.map((item) => (
+                  <div key={item} className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-mint-dark" />
+                    <span className="text-sm leading-relaxed text-foreground">
+                      {item}
+                    </span>
                   </div>
                 ))}
               </div>
-              <Button variant="mint" className="mt-6" size="default" asChild>
-                <Link to="/products">View All Products <ArrowRight className="ml-2 h-4 w-4" /></Link>
+
+              <p className="mt-8 max-w-xl text-xs leading-relaxed text-muted-foreground">
+                Specific certification and accreditation claims should be
+                confirmed against current company documentation before
+                publication.
+              </p>
+            </motion.div>
+
+            <motion.div
+              variants={fadeRight}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+              className="space-y-4"
+            >
+              <div className="overflow-hidden bg-white">
+                <img
+                  src={laboratoryWebp}
+                  alt="Mint & Honey laboratory"
+                  className="aspect-[5/4] w-full object-contain"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="overflow-hidden">
+                  <img
+                    src={labWebp}
+                    alt="Quality laboratory equipment"
+                    className="aspect-square w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+
+                <div className="overflow-hidden">
+                  <img
+                    src={productDisplay}
+                    alt="Mint & Honey product display"
+                    className="aspect-square w-full object-cover"
+                    loading="lazy"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* PURPOSE */}
+      <section className="bg-background py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Our Purpose"
+            title="Why we do what we do."
+            description="Our purpose connects the work of food manufacturing with the wider need for accessible, nutritious food."
+          />
+
+          <div className="grid gap-12 border-y border-border py-10 md:grid-cols-2 md:gap-20 md:py-14">
+            <motion.div
+              variants={fadeLeft}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-mint-dark">
+                Our Mission
+              </p>
+
+              <h3 className="mt-4 font-display text-2xl text-foreground md:text-3xl">
+                Contributing to better nutrition and food security.
+              </h3>
+
+              <p className="mt-5 leading-relaxed text-muted-foreground">
+                To fight malnutrition, improve food security, support
+                vulnerable communities, strengthen local economies, and
+                contribute to better nutrition through food manufacturing.
+              </p>
+            </motion.div>
+
+            <motion.div
+              variants={fadeRight}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-mint-dark">
+                Our Vision
+              </p>
+
+              <h3 className="mt-4 font-display text-2xl text-foreground md:text-3xl">
+                A recognised producer of nutrition-focused food products.
+              </h3>
+
+              <p className="mt-5 leading-relaxed text-muted-foreground">
+                To become a leading producer of fortified nutrition products,
+                expanding our manufacturing capabilities and contributing to
+                stronger food systems across Africa and beyond.
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* VALUES */}
+      <section className="bg-muted py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <SectionHeading
+            eyebrow="What Guides Us"
+            title="Principles behind every decision."
+            description="Our values shape how we approach our products, our people, and the communities connected to our work."
+          />
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {values.map((value, index) => (
+              <motion.article
+                key={value.title}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={sectionViewport}
+                transition={{ delay: index * 0.08 }}
+                className="border-t border-border pt-6"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold tracking-widest text-mint-dark">
+                    {value.number}
+                  </span>
+
+                  <value.icon className="h-5 w-5 text-mint-dark" />
+                </div>
+
+                <h3 className="mt-8 font-display text-xl text-foreground">
+                  {value.title}
+                </h3>
+
+                <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                  {value.description}
+                </p>
+              </motion.article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* PRODUCTS */}
+      <section className="bg-background py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+            <motion.div
+              variants={fadeLeft}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <div className="grid grid-cols-6 gap-3">
+                {productImages.map((product, index) => (
+                  <div
+                    key={product.alt}
+                    className={`group flex items-center justify-center overflow-hidden bg-muted p-3 ${
+                      index === 3
+                        ? "col-span-4 row-span-2"
+                        : index === 6
+                          ? "col-span-3"
+                          : "col-span-2"
+                    }`}
+                  >
+                    <img
+                      src={product.src}
+                      alt={product.alt}
+                      className="max-h-40 w-full object-contain transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+
+            <motion.div
+              variants={fadeRight}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint-dark">
+                Our Product Range
+              </p>
+
+              <h2 className="mt-5 font-display text-3xl leading-tight text-foreground md:text-5xl">
+                Products developed around everyday nutrition.
+              </h2>
+
+              <p className="mt-6 leading-relaxed text-muted-foreground">
+                Our range includes Vuma Instant Porridge, maize meal, soya
+                flour, corn and soya products, Super Cereal Plus, and soya
+                mince varieties. These products serve different food
+                applications and customer requirements.
+              </p>
+
+              <div className="mt-8 space-y-4">
+                {productFeatures.map((feature) => (
+                  <div key={feature} className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-mint-dark" />
+                    <span className="text-sm text-foreground">
+                      {feature}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <Button variant="mint" size="lg" className="mt-9" asChild>
+                <Link to="/products">
+                  Explore Our Products
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Clients & Partners */}
-      <section className="bg-muted py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-12 text-center">
-            <span className="wp-badge mb-4 bg-mint-light text-mint-dark">Partners</span>
-            <h2 className="mb-4 font-display text-foreground">Our Clients &amp; Partners</h2>
-            <p className="mx-auto max-w-2xl text-muted-foreground">We serve a diverse range of organisations committed to nutrition and food security.</p>
-          </motion.div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {clients.map((client, i) => (
-              <motion.div key={client.name} variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ delay: i * 0.08 }}>
-                {client.url ? (
-                  <a href={client.url} target="_blank" rel="noopener noreferrer" className="block h-full rounded-2xl border border-border bg-card p-6 transition-all hover:border-mint hover:shadow-card">
-                    <h3 className="mb-2 font-display text-base font-semibold text-foreground">{client.name}</h3>
-                    <p className="text-xs text-muted-foreground">{client.desc}</p>
-                  </a>
-                ) : (
-                  <div className="h-full rounded-2xl border border-border bg-card p-6">
-                    <h3 className="mb-2 font-display text-base font-semibold text-foreground">{client.name}</h3>
-                    <p className="text-xs text-muted-foreground">{client.desc}</p>
-                  </div>
-                )}
-              </motion.div>
+      {/* WHO WE SERVE */}
+      <section className="bg-foreground py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <SectionHeading
+            eyebrow="Our Markets"
+            title="Who we aim to serve."
+            description="We work across food manufacturing and nutrition-focused markets, with products and supply opportunities suited to different organisational needs."
+            light
+          />
+
+          <div className="grid gap-x-10 md:grid-cols-2 lg:grid-cols-3">
+            {audiences.map((audience, index) => (
+              <motion.article
+                key={audience.title}
+                variants={fadeUp}
+                initial="hidden"
+                whileInView="show"
+                viewport={sectionViewport}
+                transition={{ delay: index * 0.06 }}
+                className="border-t border-white/15 py-7"
+              >
+                <p className="text-xs font-semibold tracking-widest text-mint">
+                  {audience.number}
+                </p>
+
+                <h3 className="mt-5 font-display text-xl text-primary-foreground">
+                  {audience.title}
+                </h3>
+
+                <p className="mt-3 text-sm leading-relaxed text-primary-foreground/60">
+                  {audience.description}
+                </p>
+              </motion.article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Timeline */}
-      <section className="bg-background py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }} className="mb-12 text-center">
-            <span className="wp-badge mb-4 bg-mint-light text-mint-dark">Our Story</span>
-            <h2 className="font-display text-2xl text-foreground">Our Journey</h2>
-          </motion.div>
-          <div className="mx-auto max-w-3xl">
-            <div className="relative border-l-2 border-mint pl-8">
-              {timeline.map((item, i) => (
-                <motion.div key={item.year} variants={fadeLeft} initial="hidden" whileInView="show" viewport={{ once: true }} transition={{ delay: i * 0.08 }} className="relative mb-8 last:mb-0">
-                  <div className="absolute -left-[38px] flex h-5 w-5 items-center justify-center rounded-full bg-mint shadow-mint">
-                    <div className="h-2 w-2 rounded-full bg-background" />
-                  </div>
-                  <div className="font-display text-base font-bold text-honey">{item.year}</div>
-                  <div className="mt-1 text-sm text-foreground">{item.event}</div>
-                </motion.div>
+      {/* COMPANY JOURNEY */}
+      <section className="bg-background py-20 md:py-28">
+        <div className="container mx-auto px-5 md:px-8">
+          <div className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+            <motion.div
+              variants={fadeUp}
+              initial="hidden"
+              whileInView="show"
+              viewport={sectionViewport}
+            >
+              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-mint-dark">
+                Our Story
+              </p>
+
+              <h2 className="mt-5 font-display text-3xl leading-tight text-foreground md:text-5xl">
+                A journey of growth and purpose.
+              </h2>
+
+              <p className="mt-6 leading-relaxed text-muted-foreground">
+                From the company's beginnings to the development of its
+                manufacturing ambitions, each stage represents another step
+                in the Mint &amp; Honey story.
+              </p>
+            </motion.div>
+
+            <div className="relative border-l border-border pl-8 md:pl-12">
+              {timeline.map((item, index) => (
+                <motion.article
+                  key={item.year}
+                  variants={fadeLeft}
+                  initial="hidden"
+                  whileInView="show"
+                  viewport={sectionViewport}
+                  transition={{ delay: index * 0.07 }}
+                  className="relative pb-10 last:pb-0"
+                >
+                  <span className="absolute -left-[36px] top-1 h-3 w-3 rounded-full border-2 border-mint bg-background md:-left-[52px]" />
+
+                  <p className="text-sm font-semibold tracking-widest text-mint-dark">
+                    {item.year}
+                  </p>
+
+                  <p className="mt-3 max-w-xl text-base leading-relaxed text-foreground">
+                    {item.event}
+                  </p>
+                </motion.article>
               ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Quality Standards - Using labWebp */}
-      <section className="bg-muted py-12 md:py-20">
-        <div className="container mx-auto px-4">
-          <div className="grid items-center gap-12 lg:grid-cols-2">
-            <motion.div variants={fadeLeft} initial="hidden" whileInView="show" viewport={{ once: true }}>
-              <span className="wp-badge mb-4 bg-mint-light text-mint-dark">Quality</span>
-              <h2 className="mb-4 font-display text-xl text-foreground">Manufacturing Excellence &amp; Quality Standards</h2>
-              <p className="mb-6 text-sm text-muted-foreground">Our Atlantis agro-processing facility adheres to the highest food safety and quality standards. We produce high-quality, organic, chemical-free products using advanced extrusion technology and vitamin & mineral fortification processes, sourcing maize and soya from local farmers and regional agricultural suppliers.</p>
-              <ul className="space-y-3">
-                {qualityItems.slice(0, 6).map((item) => (
-                  <li key={item} className="flex items-center gap-3">
-                    <Award className="h-4 w-4 flex-shrink-0 text-mint" />
-                    <span className="text-sm font-medium text-foreground">{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </motion.div>
-            <motion.div variants={fadeRight} initial="hidden" whileInView="show" viewport={{ once: true }} className="space-y-4">
-              <div className="wp-image aspect-video rounded-2xl overflow-hidden shadow-elevated">
-                <img src={labWebp} alt="Mint & Honey quality control laboratory" loading="lazy" decoding="async" className="h-full w-full object-cover" />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="wp-image aspect-square rounded-xl overflow-hidden">
-                  <img src={productDisplay} alt="Mint & Honey product display" loading="lazy" decoding="async" />
-                </div>
-                <div className="wp-image aspect-square rounded-xl overflow-hidden">
-                  <img src={teamBanner} alt="Team with company banner" loading="lazy" decoding="async" />
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      {/* FINAL CTA */}
+      <section className="relative isolate overflow-hidden bg-honey py-20 md:py-28">
+        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full border border-secondary-foreground/10" />
+        <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full border border-secondary-foreground/10" />
 
-      {/* CTA */}
-      <section className="bg-honey py-12 md:py-20">
-        <div className="container mx-auto px-4 text-center">
-          <motion.div variants={fadeUp} initial="hidden" whileInView="show" viewport={{ once: true }}>
-            <h2 className="mb-3 font-display text-2xl text-secondary-foreground">Partner With Us</h2>
-            <p className="mx-auto mb-6 max-w-2xl text-base text-secondary-foreground/80">Whether you're a food manufacturer needing non-GMO ingredients, an NGO running feeding programmes, or a government department — we'd love to discuss how we can support your nutritional needs.</p>
-            <div className="flex flex-wrap justify-center gap-4">
-              <Button variant="mint" size="default" asChild>
-                <Link to="/contact">Get In Touch <ArrowRight className="ml-2 h-4 w-4" /></Link>
+        <div className="container relative mx-auto px-5 text-center md:px-8">
+          <motion.div
+            variants={fadeUp}
+            initial="hidden"
+            whileInView="show"
+            viewport={sectionViewport}
+            className="mx-auto max-w-3xl"
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-secondary-foreground/65">
+              Let's Work Together
+            </p>
+
+            <h2 className="mt-5 font-display text-4xl leading-tight text-secondary-foreground md:text-6xl">
+              Let's build better food supply together.
+            </h2>
+
+            <p className="mx-auto mt-6 max-w-2xl leading-relaxed text-secondary-foreground/75">
+              Whether you are a food manufacturer, institutional buyer, or
+              organisation working in nutrition and food security, let's
+              discuss how Mint &amp; Honey can support your requirements.
+            </p>
+
+            <div className="mt-9 flex flex-wrap justify-center gap-4">
+              <Button variant="mint" size="lg" asChild>
+                <Link to="/contact">
+                  Get in Touch
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
-              <Button variant="mint-outline" size="default" asChild>
-                <Link to="/bulk-orders">Bulk Orders</Link>
+
+              <Button
+                size="lg"
+                asChild
+                className="border border-emerald-950 bg-emerald-950 px-7 text-white shadow-md transition-all duration-300 hover:-translate-y-0.5 hover:bg-emerald-900 hover:shadow-lg"
+              >
+                <Link to="/bulk-orders">
+                  Discuss Bulk Orders
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
               </Button>
             </div>
           </motion.div>
         </div>
       </section>
-
-    </div>
+    </main>
   );
 };
 
