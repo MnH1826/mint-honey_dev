@@ -22,6 +22,8 @@ export const Header = memo(() => {
 
   const location = useLocation();
   const isHome = location.pathname === "/";
+  const isAtTop = !isScrolled && !isMobileMenuOpen;
+  const useLightNavigation = isHome && isAtTop;
 
   useEffect(() => {
     const handleScroll = () => {
@@ -29,14 +31,9 @@ export const Header = memo(() => {
     };
 
     handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
-    window.addEventListener("scroll", handleScroll, {
-      passive: true,
-    });
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   useEffect(() => {
@@ -48,10 +45,7 @@ export const Header = memo(() => {
       setIsMobileMenuOpen(false);
 
       if (location.pathname === path) {
-        window.scrollTo({
-          top: 0,
-          behavior: "smooth",
-        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
       }
     },
     [location.pathname]
@@ -60,12 +54,6 @@ export const Header = memo(() => {
   const toggleMenu = useCallback(() => {
     setIsMobileMenuOpen((prev) => !prev);
   }, []);
-
-  // Transparent at the top of every page.
-  const isAtTop = !isScrolled && !isMobileMenuOpen;
-
-  // Only the homepage has a dark hero behind the navigation.
-  const useLightNavigation = isHome && isAtTop;
 
   return (
     <header
@@ -77,7 +65,7 @@ export const Header = memo(() => {
       )}
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-20 items-center justify-between">
+        <div className="flex h-[76px] items-center justify-between sm:h-20">
           {/* Brand */}
           <Link
             to="/"
@@ -85,11 +73,11 @@ export const Header = memo(() => {
             aria-label="Mint & Honey homepage"
             className="flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
-            <span className="rounded-lg bg-white px-2 py-1">
+            <span className="inline-flex items-center rounded-lg bg-white px-2 py-1 sm:px-2.5">
               <img
                 src={logo}
                 alt="Mint & Honey"
-                className="h-12 w-auto object-contain md:h-14"
+                className="h-9 w-auto max-w-[190px] object-contain sm:h-12 sm:max-w-none md:h-14"
                 loading="eager"
               />
             </span>
@@ -131,10 +119,10 @@ export const Header = memo(() => {
             variant="ghost"
             size="icon"
             className={cn(
-              "h-11 w-11 rounded-full hover:bg-muted lg:hidden",
+              "h-10 w-10 shrink-0 rounded-full lg:hidden",
               useLightNavigation
                 ? "text-white hover:bg-white/10"
-                : "text-foreground"
+                : "text-foreground hover:bg-muted"
             )}
             onClick={toggleMenu}
             aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
@@ -153,7 +141,7 @@ export const Header = memo(() => {
         {isMobileMenuOpen && (
           <nav
             id="mobile-navigation"
-            className="border-t border-border/70 bg-background py-5 lg:hidden"
+            className="border-t border-border/70 bg-background py-4 lg:hidden"
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col gap-1">
@@ -167,7 +155,7 @@ export const Header = memo(() => {
                     onClick={() => handleNavClick(link.path)}
                     aria-current={isActive ? "page" : undefined}
                     className={cn(
-                      "rounded-lg px-4 py-3.5 text-sm font-medium transition-colors",
+                      "rounded-lg px-4 py-3 text-sm font-medium transition-colors",
                       isActive
                         ? "bg-mint-light text-mint-dark"
                         : "text-muted-foreground hover:bg-muted hover:text-foreground"
